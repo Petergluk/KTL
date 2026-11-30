@@ -1,0 +1,6 @@
+{
+  "name": "Нейрорасстановка КТЛ",
+  "description": "Лаборатория конфликта творческой личности: мультиагентная системная расстановка на четырёх полярностях (Цена ↔ Ценность и Потенциал ↔ Реальность)",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
