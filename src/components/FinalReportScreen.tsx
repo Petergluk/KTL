@@ -4,6 +4,7 @@ import {
   formatFullExportMarkdown,
   formatTranscriptMarkdown,
 } from '../utils/ktlLogic';
+import { requestFinalReport } from '../utils/ktlApi';
 import { Copy, Check, Loader2, RefreshCw, Download } from 'lucide-react';
 
 interface FinalReportScreenProps {
@@ -36,22 +37,14 @@ export const FinalReportScreen: React.FC<FinalReportScreenProps> = ({
     setIsLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/ktl/final-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientContext,
-          act1Turns,
-          act2Turns,
-          act1Summary,
-          settings,
-        }),
+      const nextReport = await requestFinalReport({
+        clientContext,
+        act1Turns,
+        act2Turns,
+        act1Summary,
+        settings,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Не удалось подготовить итоговый разбор');
-      }
-      onUpdateReport(data.report);
+      onUpdateReport(nextReport);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Ошибка генерации отчёта');
     } finally {

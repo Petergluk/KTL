@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Mic, Square, Loader2, ArrowRight, RotateCcw } from 'lucide-react';
 import { KtlSettings } from '../types/ktl';
 import { DEMO_PRESETS } from '../utils/presets';
+import { requestTranscription } from '../utils/ktlApi';
 
 interface IntakeScreenProps {
   clientContext: string;
@@ -110,19 +111,15 @@ export const IntakeScreen: React.FC<IntakeScreenProps> = ({
       reader.readAsDataURL(blob);
       const audioBase64 = await base64Promise;
 
-      const res = await fetch('/api/ktl/transcribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audioBase64, mimeType, settings }),
+      const transcript = await requestTranscription({
+        audioBase64,
+        mimeType,
+        settings,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Не удалось расшифровать аудиозапись');
-      }
-      if (data.transcript) {
+      if (transcript) {
         const nextText = clientContext.trim()
-          ? `${clientContext.trim()}\n\n${data.transcript}`
-          : data.transcript;
+          ? `${clientContext.trim()}\n\n${transcript}`
+          : transcript;
         onChangeContext(nextText);
       }
     } catch (err: unknown) {

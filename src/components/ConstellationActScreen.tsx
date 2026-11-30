@@ -11,6 +11,7 @@ import {
   getRoleName,
   MAX_ROUNDS_PER_ACT,
 } from '../utils/ktlLogic';
+import { requestDeputyTurn, requestFacilitatorTurn } from '../utils/ktlApi';
 import { SpatialStage } from './SpatialStage';
 import {
   Play,
@@ -90,25 +91,16 @@ export const ConstellationActScreen: React.FC<ConstellationActScreenProps> = ({
       const targetRoleName = getRoleName(act, plan.nextActor);
       setLoadingLabel(`Говорит ${targetRoleName}...`);
 
-      const res = await fetch('/api/ktl/deputy-turn', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          act,
-          agentId: plan.nextActor,
-          round: currentRound,
-          clientContext,
-          turns: currentTurns,
-          act1Summary,
-          settings,
-        }),
+      const deputyData: DeputyResponse = await requestDeputyTurn({
+        act,
+        agentId: plan.nextActor,
+        round: currentRound,
+        clientContext,
+        turns: currentTurns,
+        act1Summary,
+        settings,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Ошибка запроса');
-      }
 
-      const deputyData: DeputyResponse = data.deputy;
       const newEntry: TurnEntry = {
         id: `act${act}-r${currentRound}-${plan.nextActor}-${Date.now()}`,
         act,
@@ -131,24 +123,14 @@ export const ConstellationActScreen: React.FC<ConstellationActScreenProps> = ({
       };
     } else {
       setLoadingLabel('Включается Расстановщик...');
-      const res = await fetch('/api/ktl/facilitator-turn', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          act,
-          round: currentRound,
-          clientContext,
-          turns: currentTurns,
-          act1Summary,
-          settings,
-        }),
+      const facilitatorData: FacilitatorResponse = await requestFacilitatorTurn({
+        act,
+        round: currentRound,
+        clientContext,
+        turns: currentTurns,
+        act1Summary,
+        settings,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Ошибка запроса к Расстановщику');
-      }
-
-      const facilitatorData: FacilitatorResponse = data.facilitator;
       const shouldFinish =
         facilitatorData.action_type === 'finish_act' || currentRound >= MAX_ROUNDS_PER_ACT;
 
